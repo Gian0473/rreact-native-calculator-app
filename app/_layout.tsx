@@ -1,24 +1,42 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import { Platform, StatusBar, View } from 'react-native'
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import React from 'react'
+import { Slot } from 'expo-router';
+import { useFonts } from 'expo-font';
 
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+import { globalStyles } from '@/styles/global-styles';
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
+import * as NavigationBar from 'expo-navigation-bar';
 
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
-  );
+// Configurar la barra de navegación en Android
+
+const isAndroid = Platform.OS === 'android';
+
+if (isAndroid) {
+ NavigationBar.setBackgroundColorAsync('black');
 }
+
+
+const RootLayout = () => {
+
+ const [loaded] = useFonts({
+  'SpaceMono-Regular': require('../assets/fonts/SpaceMono-Regular.ttf'),
+ });
+
+
+ if (!loaded) {
+  return null;
+ }
+
+ return (
+
+  <View style={globalStyles.Background}>
+   <Slot />
+
+   <StatusBar barStyle="light-content" />
+  </View>
+
+ );
+}
+
+export default RootLayout;
